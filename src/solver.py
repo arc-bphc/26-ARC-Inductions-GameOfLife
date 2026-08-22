@@ -20,11 +20,11 @@ def count_neighbors(grid, row, col):
             v_nr = row + v_cr       # Neighbour row
             v_nc = col + v_cc       # Neighbour Coloumn
 
-            if v_cr == 1 and v_cc == 1: #Stops from counting the cell itself.
+            if v_cr == 0 and v_cc == 0: #Stops from counting the cell itself.
                 continue
-
-    if grid[v_nr][v_nc] == 1:       # Alive = 1 , Dead = 0
-        alive_count += 1
+    if 0 <= v_nr < len(grid) and 0 <= v_nc < len(grid[0]):       #Doesnt count outstide the grid     
+        if grid[v_nr][v_nc] == 1:       # Alive = 1 , Dead = 0
+            alive_count += 1
 
     return alive_count
 
