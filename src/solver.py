@@ -14,12 +14,15 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+
+    for v_cc in range(3):           #Change in Coloumn
+        for v_cr in range(3):       #Change in Row
+            v_nr = row + v_cr       # Neighbour row
+            v_nc = col + v_cc       # Neighbour Coloumn
 
     return alive_count
 
-#---------------------------- TASK 2 ----------------------------
+#---------------------------- TASK 2 - \---------------------------
 def compute_next_generation(grid):
     """
     Generates the next state of the grid based on Conway's rules.
