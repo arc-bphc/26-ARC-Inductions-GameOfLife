@@ -23,6 +23,9 @@ def count_neighbors(grid, row, col):
             if v_cr == 1 and v_cc == 1: #Stops from counting the cell itself.
                 continue
 
+    if grid[v_nr][v_nc] == 1:       # Alive = 1 , Dead = 0
+        alive_count += 1
+
     return alive_count
 
 #---------------------------- TASK 2 - \---------------------------
