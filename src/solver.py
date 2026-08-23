@@ -15,7 +15,7 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    print(grid(1))
+    print("hello world")
 
     return alive_count
 
