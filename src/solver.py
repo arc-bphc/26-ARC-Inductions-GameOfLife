@@ -15,7 +15,7 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    # TODO: Implement your neighbor-counting logic here!
+    print(grid(1))
 
     return alive_count
 
