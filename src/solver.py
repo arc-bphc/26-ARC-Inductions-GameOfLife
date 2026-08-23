@@ -15,9 +15,9 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    print("hello world")
 
     return alive_count
+print("hello world")
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
