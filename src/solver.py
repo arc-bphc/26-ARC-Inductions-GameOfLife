@@ -14,10 +14,25 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
-    
+    if grid[row+1][col] == 1:
+        alive_count+=1
+    elif grid[row][col+1] == 1:
+        alive_count+=1
+    elif grid[row-1][col] == 1:
+        alive_count+=1
+    elif grid[row][col-1] == 1:
+        alive_count+=1
+    elif grid[row+1][col+1] == 1:
+        alive_count+=1
+    elif grid[row-1][col-1] == 1:
+        alive_count+=1
+    elif grid[row-1][col+1] == 1:
+        alive_count+=1
+    elif grid[row+1][col-1] == 1:
+        alive_count+=1
 
     return alive_count
-print("hello world")
+
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
