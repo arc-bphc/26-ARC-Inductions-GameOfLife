@@ -14,12 +14,21 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+
+    for v_cc in range(-1,2):           #Change in Coloumn
+        for v_cr in range(-1,2):       #Change in Row
+            v_nr = row + v_cr       # Neighbour row
+            v_nc = col + v_cc       # Neighbour Coloumn
+
+            if v_cr == 0 and v_cc == 0: #Stops from counting the cell itself.
+                continue
+            if 0 <= v_nr < len(grid) and 0 <= v_nc < len(grid[0]):       #Doesnt count outstide the grid     
+                if grid[v_nr][v_nc] == 1:       # Alive = 1 , Dead = 0
+                    alive_count += 1
 
     return alive_count
 
-#---------------------------- TASK 2 ----------------------------
+#---------------------------- TASK 2 - \---------------------------
 def compute_next_generation(grid):
     """
     Generates the next state of the grid based on Conway's rules.
@@ -45,5 +54,19 @@ def compute_next_generation(grid):
     # TODO: Iterate through every cell in the `grid`.
     # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
     # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for rows in range(rows):
+        for cols in range(cols):
+            neighbours = count_neighbors(grid, rows, cols)
 
-    return next_grid
+            if grid[rows][cols] == 1:
+
+                if neighbours == 2 or neighbours == 3:
+                    next_grid[rows][cols] = 1
+                else:
+                    next_grid[rows][cols] = 0
+            else: 
+                if neighbours == 3:
+                    next_grid[rows][cols] = 1
+                else:
+                    next_grid[rows][cols] = 0
+    return next_grid    
