@@ -1,3 +1,7 @@
+"""
+Decided to treat the grid as a torus and do wrap around the board
+"""
+
 #---------------------------- TASK 1 ----------------------------
 def count_neighbors(grid, row, col):
     """
@@ -12,10 +16,30 @@ def count_neighbors(grid, row, col):
     Returns:
         int: The total number of alive neighbors (0 to 8).
     """
-    
+
+    rows = len(grid)
+    cols = len(grid[0]) if rows > 0 else 0
+
     alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+
+    for i in range(3):
+        for j in range(3):
+            
+            if i != 1 or j != 1:
+                x = row + i -1
+                y = col + j -1
+
+                # For the Torus Logic
+                if x == -1:
+                    x = rows-1
+                elif x == rows:
+                    x = 0
+                if y == -1:
+                    y = cols - 1
+                elif y == cols:
+                    y = 0
+
+                alive_count += grid[x][y]
 
     return alive_count
 
@@ -41,9 +65,25 @@ def compute_next_generation(grid):
     
     # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
-    
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+
+    for row in range(rows):
+        for col in range(cols):
+            alive_count = count_neighbors(grid,row,col)
+            if grid[row][col] == 1:
+                if alive_count < 2:
+                # Underpoulated
+                    pass
+                elif alive_count >3:
+                    # Overpopulated
+                    pass
+                else:
+                    # Survival
+                    next_grid[row][col] = 1
+                
+            else:
+                if alive_count == 3: 
+                    # Reproduce
+                    next_grid[row][col] = 1
+            
 
     return next_grid
