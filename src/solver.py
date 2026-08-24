@@ -1,49 +1,89 @@
-#---------------------------- TASK 1 ----------------------------
+Grid representation used everywhere in this project:
+    grid = [
+        [0, 1, 0],   <- row 0
+        [0, 1, 0],   <- row 1
+        [0, 1, 0],   <- row 2
+    ]
+    grid[row][col]  ->  1 means ALIVE, 0 means DEAD
+
+So grid is a list of rows, and each row is a list of ints.
+    len(grid)     = number of rows    (height)
+    len(grid[0])  = number of columns (width)
+"""
+
+
 def count_neighbors(grid, row, col):
     """
-    Counts the number of alive neighbors for a specific cell in the grid.
-    A cell can have up to 8 neighbors (horizontal, vertical, and diagonal).
-    
-    Args:
-        grid (list of lists): The current 2D state of the game.
-        row (int): The row index of the cell.
-        col (int): The column index of the cell.
-        
-    Returns:
-        int: The total number of alive neighbors (0 to 8).
+    TASK 1
+    Return how many of the 8 cells surrounding (row, col) are alive.
+
+    The 8 neighbors of X:
+        NW  N  NE
+         W  X  W
+        SW  S  SE
+
+    IMPORTANT: cells on the edge of the grid have fewer than 8 neighbors.
+    Anything outside the grid counts as DEAD (this is a "dead border" grid,
+    not a wrap-around/toroidal grid).
     """
-    
-    alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+    rows = len(grid)
+    cols = len(grid[0])
+    count = 0
 
-    return alive_count
+    # dr = row offset, dc = column offset. Together they cover all 9 cells
+    # in the 3x3 block centered on (row, col).
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
 
-#---------------------------- TASK 2 ----------------------------
+            # (0, 0) is the cell itself, not a neighbor -> skip it.
+            if dr == 0 and dc == 0:
+                continue
+
+            r = row + dr
+            c = col + dc
+
+            # Bounds check: ignore anything that fell off the edge.
+            # NOTE: do NOT use `if r >= 0` alone — negative indexes are legal
+            # in Python and would silently wrap to the other side of the grid.
+            if 0 <= r < rows and 0 <= c < cols:
+                if grid[r][c] == 1:
+                    count += 1
+
+    return count
+
+
 def compute_next_generation(grid):
     """
-    Generates the next state of the grid based on Conway's rules.
-    
-    Args:
-        grid (list of lists): The current 2D state of the game.
-        
-    Returns:
-        list of lists: A BRAND NEW 2D grid representing the next generation.
-        
-    Note:
-        - Do NOT modify the original `grid` directly while iterating through it. 
-          You must create a new grid to store the updated states, otherwise 
-          your changes will mess up the neighbor counts for subsequent cells!
-    """
-    
-    rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
-    
-    # Create a new blank grid of the same size, filled with 0s (dead cells)
-    next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
-    
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    TASK 2
+    Build and return a BRAND NEW grid for the next generation.
 
-    return next_grid
+    The four rules:
+        1. Underpopulation : alive + fewer than 2 neighbors -> dies
+        2. Survival        : alive + 2 or 3 neighbors       -> stays alive
+        3. Overpopulation  : alive + more than 3 neighbors  -> dies
+        4. Reproduction    : dead  + exactly 3 neighbors    -> becomes alive
+
+    CRITICAL: every cell must be judged against the OLD grid, all at the same
+    instant. If you mutate `grid` while looping over it, cells updated early
+    will corrupt the neighbor counts of cells updated later. That is why we
+    write into a separate `new_grid`.
+    """
+    rows = len(grid)
+    cols = len(grid[0])
+
+    # Start with a fresh all-dead grid of the same size.
+    new_grid = [[0 for _ in range(cols)] for _ in range(rows)]
+
+    for row in range(rows):
+        for col in range(cols):
+            neighbors = count_neighbors(grid, row, col)
+            alive = grid[row][col] == 1
+
+            if alive:
+                # Rules 1, 2, 3 collapse into: survive on 2 or 3.
+                new_grid[row][col] = 1 if neighbors in (2, 3) else 0
+            else:
+                # Rule 4.
+                new_grid[row][col] = 1 if neighbors == 3 else 0
+
+    return new_grid
