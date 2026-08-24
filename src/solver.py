@@ -30,20 +30,6 @@ def count_neighbors(grid, row, col):
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
-    """
-    Generates the next state of the grid based on Conway's rules.
-    
-    Args:
-        grid (list of lists): The current 2D state of the game.
-        
-    Returns:
-        list of lists: A BRAND NEW 2D grid representing the next generation.
-        
-    Note:
-        - Do NOT modify the original `grid` directly while iterating through it. 
-          You must create a new grid to store the updated states, otherwise 
-          your changes will mess up the neighbor counts for subsequent cells!
-    """
     
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
@@ -54,7 +40,10 @@ def compute_next_generation(grid):
 
 
     for r, c in grid:
+        #Counting the living neighbours by calling count_neighbours
         count = count_neighbours(grid, r, c)
+
+        #Applying rules
         if(grid[r][c] == 1):
             if(count < 2):
                 next_grid[r][c] = 0
