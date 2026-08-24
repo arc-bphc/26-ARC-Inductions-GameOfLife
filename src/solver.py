@@ -60,4 +60,13 @@ def compute_next_generation(grid):
 
             if grid[rows][cols] == 1:
 
+                if neighbours == 2 or neighbours == 3:
+                    next_grid[rows][cols] = 1
+                else:
+                    next_grid[rows][cols] = 0
+            else: 
+                if neighbours == 3:
+                    next_grid[rows][cols] = 1
+                else:
+                    next_grid[rows][cols] = 0
     return next_grid    
