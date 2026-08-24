@@ -58,4 +58,6 @@ def compute_next_generation(grid):
         for cols in range(cols):
             neighbours = count_neighbors(grid, rows, cols)
 
+            if grid[rows][cols] == 1:
+
     return next_grid    
