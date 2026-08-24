@@ -63,22 +63,40 @@ def clear_screen(first_frame=False):
         sys.stdout.write('\033[H')
         sys.stdout.flush()
 
-def get_heatmap_color(grid, r, c):
+def get_heatmap_color(grid, r, c, heatmap_type,cell_alive):
     try:
         neighbors = count_neighbors(grid, r, c)
     except Exception:
         neighbors = 0 
-        
-    if neighbors <= 1:
-        return '\033[38;5;33m'
-    elif neighbors == 2:
-        return '\033[38;5;46m'
-    elif neighbors == 3:
-        return '\033[38;5;51m'
-    else:
-        return '\033[38;5;196m'
 
-def print_grid(grid, generation, seed_type, paused, first_frame=False):
+    if heatmap_type == 'original' and cell_alive:
+        if neighbors <= 1:
+            return '\033[38;5;33m'
+        elif neighbors == 2:
+            return '\033[38;5;46m'
+        elif neighbors == 3:
+            return '\033[38;5;51m'
+        else:
+            return '\033[38;5;196m'
+    elif heatmap_type == 'original' and not cell_alive:
+        return COLOR_DEAD
+    elif heatmap_type == 'modified' and cell_alive:
+        if neighbors <= 1:
+            return '\033[38;5;33m'
+        elif neighbors == 2 or neighbors == 3:
+            return '\033[38;5;46m'
+        else:
+            return '\033[38;5;196m'
+    elif heatmap_type == 'modified' and not cell_alive:
+        if neighbors == 3:
+            return '\033[38;5;51m'
+        else:
+            return COLOR_DEAD
+            
+            
+
+
+def print_grid(grid, generation, seed_type, paused,heatmap_type='original', first_frame=False):
     clear_screen(first_frame)
     
     term_cols, term_lines = shutil.get_terminal_size((80, 24))
@@ -113,10 +131,11 @@ def print_grid(grid, generation, seed_type, paused, first_frame=False):
         row_str = f"{pad_left_str}{COLOR_BORDER}│{RESET}"
         for c, cell in enumerate(row):
             if cell == 1:
-                color = get_heatmap_color(grid, r, c)
+                color = get_heatmap_color(grid, r, c, heatmap_type,True)
                 row_str += f"{color}{CHAR_ALIVE}{RESET}"
             else:
-                row_str += f"{COLOR_DEAD}{CHAR_DEAD}{RESET}"
+                color = get_heatmap_color(grid,r,c,heatmap_type,False)
+                row_str += f"{color}{CHAR_DEAD}{RESET}"
         row_str += f"{COLOR_BORDER}│{RESET}"
         output.append(row_str)
         
@@ -166,6 +185,7 @@ def main():
     TICK_SPEED = 0.1
     #---------------------------- 
     SEED_TYPE = 'random' #glider/blinker/pulsar (default: random)
+    HEATMAP_TYPE = 'modified' # modified (default: original)
     #---------------------------- 
     
     grid = get_seed(SEED_TYPE, ROWS, COLS)
@@ -191,7 +211,7 @@ def main():
             elif key == 'q' or key == '\x03':
                 break
 
-            print_grid(grid, generation, SEED_TYPE, paused, first_frame)
+            print_grid(grid, generation, SEED_TYPE,  paused, HEATMAP_TYPE, first_frame)
             first_frame = False
             
             now = time.time()
