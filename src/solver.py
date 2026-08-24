@@ -19,10 +19,10 @@ def count_neighbors(grid, row, col):
         r = row + x
         c = col + y
 
-        #Checking if the neighbour is at a boundary/corner
-        if(0 <= r < len(grid) AND 0 <= c < len(grid[0]))
-            #Checking if neighbour is alive
-            if(grid[r][c] == 1)
+        #Checking if the neighbor is at a boundary/corner
+        if 0 <= r < len(grid) and 0 <= c < len(grid[0]):
+            #Checking if neighbo is alive
+            if grid[r][c] == 1:
                 alive_count += 1
 
 
@@ -39,20 +39,21 @@ def compute_next_generation(grid):
     
 
 
-    for r, c in grid:
-        #Counting the living neighbours by calling count_neighbours
-        count = count_neighbours(grid, r, c)
+    for r in range(rows):
+        for c in range(len(grid[r])):
+            #Counting the living neighbors by calling count_neighbors
+            count = count_neighbors(grid, r, c)
 
-        #Applying rules
-        if(grid[r][c] == 1):
-            if(count < 2):
-                next_grid[r][c] = 0
-            elif(count > 3):
-                next_grid[r][c] = 0
+            #Applying rules
+            if grid[r][c] == 1:
+                if count < 2:
+                    next_grid[r][c] = 0
+                elif count > 3:
+                    next_grid[r][c] = 0
+                else:
+                    next_grid[r][c] = 1
             else:
-                next_grid[r][c] = 1
-        else:
-            if(count == 3):
-                next_grid[r][c] = 1
+                if count == 3:
+                    next_grid[r][c] = 1
 
     return next_grid
