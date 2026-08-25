@@ -17,9 +17,43 @@ def count_neighbors(grid, row, col):
     
     # TODO: Implement your neighbor-counting logic here!
 
+    # Checking left and right cells
+    if (col-1 >= 0 and grid[row][col - 1] == 1):
+        alive_count += 1
+    if (col+1 < len(grid[0]) and grid[row][col + 1] == 1):
+        alive_count += 1
+
+    # Checking top and bottom cells
+    if (row-1 >= 0 and grid[row - 1][col] == 1):
+        alive_count += 1
+    if (row+1 < len(grid) and grid[row + 1][col] == 1):
+        alive_count += 1
+
+    # Checking diagonal cells
+    if (row-1 >= 0 and col-1 >= 0 and grid[row - 1][col - 1] == 1):
+        alive_count += 1
+    if (row-1 >= 0 and col+1 < len(grid[0]) and grid[row - 1][col + 1] == 1):
+        alive_count += 1
+    if (row+1 < len(grid) and col-1 >= 0 and grid[row + 1][col - 1] == 1):
+        alive_count += 1
+    if (row+1 < len(grid) and col+1 < len(grid[0]) and grid[row + 1][col + 1] == 1):
+        alive_count += 1
+
     return alive_count
 
 #---------------------------- TASK 2 ----------------------------
+def new_status(neighbours, current_status):
+    if(current_status == 1):
+        if(neighbours < 2 or neighbours > 3):
+            return 0
+        else:
+            return 1
+    else:
+        if(neighbours == 3):
+            return 1
+        else:
+            return 0
+
 def compute_next_generation(grid):
     """
     Generates the next state of the grid based on Conway's rules.
@@ -35,6 +69,8 @@ def compute_next_generation(grid):
           You must create a new grid to store the updated states, otherwise 
           your changes will mess up the neighbor counts for subsequent cells!
     """
+            
+            
     
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
@@ -45,5 +81,10 @@ def compute_next_generation(grid):
     # TODO: Iterate through every cell in the `grid`.
     # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
     # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+
+    for row_index, row in enumerate(grid):
+        for col_index, cell in enumerate(row):
+            alive_neighbors = count_neighbors(grid, row_index, col_index)
+            next_grid[row_index][col_index] = new_status(alive_neighbors, cell)
 
     return next_grid
