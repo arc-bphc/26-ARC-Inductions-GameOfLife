@@ -52,5 +52,18 @@ def compute_next_generation(grid):
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
     # TODO: Iterate through every cell in the `grid`.
+    for row in range(rows):
+        for col in range(cols):
+            # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
+            neighbors = count_neighbors(grid, row, col)
+            # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+            if grid[row][col] == 1:
+                if neighbors < 2 or neighbors > 3:
+                    next_grid[row][col] = 0
+                else:
+                    next_grid[row][col] = 1
+            else:
+                if neighbors == 3:
+                    next_grid[row][col] = 1
 
     return next_grid
