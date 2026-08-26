@@ -129,7 +129,7 @@ def print_grid(grid, generation, seed_type, paused, first_frame=False):
     sys.stdout.write("\n".join(output) + "\n")
     sys.stdout.flush()
 
-def get_seed(seed_type='blinker', rows=20, cols=40):
+def get_seed(seed_type='random', rows=20, cols=40):
     grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
     if seed_type == 'glider':
@@ -165,7 +165,7 @@ def main():
     COLS = 35
     TICK_SPEED = 0.1
     #---------------------------- 
-    SEED_TYPE = 'blinker' #glider/blinker/pulsar (default: random)
+    SEED_TYPE = '' #glider/blinker/pulsar (default: random)
     #---------------------------- 
     
     grid = get_seed(SEED_TYPE, ROWS, COLS)
