@@ -214,3 +214,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+# Options: 'random', 'glider', 'blinker', 'pulsar'
+SEED_TYPE = 'blinker'
