@@ -165,7 +165,7 @@ def main():
     COLS = 35
     TICK_SPEED = 0.1
     #---------------------------- 
-    SEED_TYPE = 'random' #glider/blinker/pulsar (default: random)
+    SEED_TYPE = 'blinker' #glider/blinker/pulsar (default: random)
     #---------------------------- 
     
     grid = get_seed(SEED_TYPE, ROWS, COLS)
@@ -214,5 +214,4 @@ def main():
 
 if __name__ == '__main__':
     main()
-# Options: 'random', 'glider', 'blinker', 'pulsar'
-SEED_TYPE = 'blinker'
+
