@@ -163,9 +163,9 @@ def get_seed(seed_type='random', rows=20, cols=40):
 def main():
     ROWS = 20
     COLS = 35
-    TICK_SPEED = 0.1
+    TICK_SPEED = 1
     #---------------------------- 
-    SEED_TYPE = 'random' #glider/blinker/pulsar (default: random)
+    SEED_TYPE = 'pulsar' #glider/blinker/pulsar (default: random)
     #---------------------------- 
     
     grid = get_seed(SEED_TYPE, ROWS, COLS)
@@ -182,7 +182,7 @@ def main():
         while True:
             current_term_size = shutil.get_terminal_size((80, 24))
             if current_term_size != last_term_size:
-                first_frame = True
+                first_frame =True
                 last_term_size = current_term_size
 
             key = check_input()
