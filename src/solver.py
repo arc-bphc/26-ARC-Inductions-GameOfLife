@@ -12,10 +12,21 @@ def count_neighbors(grid, row, col):
     Returns:
         int: The total number of alive neighbors (0 to 8).
     """
-    
     alive_count = 0
     
-    # TODO: Implement your neighbor-counting logic here!
+    rows = len(grid)
+    cols = len(grid[0]) if rows > 0 else 0
+
+    for delta_row in [-1, 0, 1]:
+        for delta_col in [-1, 0, 1]:
+            if delta_row == 0 and delta_col == 0:
+                continue
+
+            neighbor_row = row + delta_row
+            neighbor_col = col + delta_col
+
+            if 0 <= neighbor_row < rows and 0 <= neighbor_col < cols:
+                alive_count += grid[neighbor_row][neighbor_col]
 
     return alive_count
 
@@ -29,21 +40,27 @@ def compute_next_generation(grid):
         
     Returns:
         list of lists: A BRAND NEW 2D grid representing the next generation.
-        
-    Note:
-        - Do NOT modify the original `grid` directly while iterating through it. 
-          You must create a new grid to store the updated states, otherwise 
-          your changes will mess up the neighbor counts for subsequent cells!
     """
     
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
     
-    # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for row in range(rows):
+        for col in range(cols):
+            alive_neighbors = count_neighbors(grid, row, col)
+            is_alive = grid[row][col] == 1
+
+            if is_alive and alive_neighbors < 2:
+                next_grid[row][col] = 0
+            elif is_alive and alive_neighbors in (2, 3):
+                next_grid[row][col] = 1
+            elif is_alive and alive_neighbors > 3:
+                next_grid[row][col] = 0
+            elif not is_alive and alive_neighbors == 3:
+                next_grid[row][col] = 1
+            else:
+                next_grid[row][col] = grid[row][col]
 
     return next_grid
