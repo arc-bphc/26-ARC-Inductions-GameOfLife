@@ -17,6 +17,19 @@ def count_neighbors(grid, row, col):
     
     # TODO: Implement your neighbor-counting logic here!
 
+    for dr in [-1, 0, 1]:
+        for dc in [-1, 0, 1]:
+
+            if dr == 0 and dc == 0:
+                continue
+
+            new_row = row + dr
+            new_col = col + dc
+
+            if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]):
+                if grid[new_row][new_col] == 1:
+                    alive_count += 1
+
     return alive_count
 
 #---------------------------- TASK 2 ----------------------------
