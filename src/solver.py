@@ -23,7 +23,7 @@ def count_neighbors(grid, row, col):
 
     for x in range (-1, 2):
         for y in range(-1, 2):
-            if x != 0 and y != 0:
+            if not(x == 0 and y == 0):
                 nsrow = row + x
                 nscol = col + y
                 if 0 <= nsrow < nrows and 0 <= nscol < ncols:
