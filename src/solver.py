@@ -38,6 +38,10 @@ def count_neighbors(grid, row, col):
             if(grid[row+r][col+c]==1):
                 alive_count+=1
                 c+=1
+            else:
+                c+=1
+        r+=1
+        c=-1
     return alive_count
 
 #---------------------------- TASK 2 ----------------------------
@@ -71,17 +75,20 @@ def compute_next_generation(grid):
     r = 0
     c = 0
     while(r<rows):
+        c = 0;
         while(c<cols):
             neighbors= count_neighbors(grid,r,c);
             if(neighbors<=1):
                 next_grid[r][c]=0;
             elif(neighbors==2):
                 if(grid[r][c]==1):
-                    next_grid[r][c]==1;
+                    next_grid[r][c]=1;
                 else:
-                    next_grid[r][c]==0;
+                    next_grid[r][c]=0;
             elif(neighbors==3):
-                next_grid[r][c]==1;
+                next_grid[r][c]=1;
             elif(neighbors>=4):
-                next_grid[r][c]==0;
+                next_grid[r][c]=0;
+            c+=1
+        r+=1
     return next_grid
