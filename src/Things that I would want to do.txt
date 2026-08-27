@@ -1,0 +1,6 @@
+Things that I would want to do
+1) Obviously just implement the initial tasks, we have four tasks to do, so we need to be quick on our feet.
+2) Simulate the game of Life using the Hashlife Algorithm.
+3) Explore anything else I could potentially do with this.
+4) Explore how I could potentially deal with non rectangular arbitrary lattices, being able to generate an evolution over such non standard grids.
+5) Enable introduction of random population generation in the grid. This would make sense because randomness is fundamental to life.
