@@ -16,6 +16,50 @@ def count_neighbors(grid, row, col):
     alive_count = 0
     
     # TODO: Implement your neighbor-counting logic here!
+    #start iterating through the grid
+    for i in range(row):
+        for j in range(col):
+            if(check(i-1,j-1, row, col) == 1):
+                """TODO"""
+                #check() returns 1 means cell is in range
+                #check if cell is alive or dead
+                if grid[i-1][j-1] == '██':
+                    alive_count += 1
+                #alive = '██'
+                #dead = '··'
+                #if alive then alive_count += 1
+
+            if(check(i-1,j, row, col) == 1):
+                """TODO"""
+                if grid[i-1][j] == '██':
+                    alive_count += 1
+            if(check(i-1,j+1, row, col) == 1):
+                """TODO"""
+                if grid[i-1][j+1] == '██':
+                    alive_count += 1
+            if(check(i,j-1, row, col) == 1):
+                """TODO"""
+                if grid[i][j-1] == '██':
+                    alive_count += 1
+            if(check(i,j+1, row, col) == 1):
+                """TODO"""
+                if grid[i-1][j+1] == '██':
+                    alive_count += 1
+            if(check(i+1,j-1, row, col) == 1):
+                """TODO"""
+                if grid[i+1][j-1] == '██':
+                    alive_count += 1
+            if(check(i+1,j, row, col) == 1):
+                """TODO"""
+                if grid[i+1][j] == '██':
+                    alive_count += 1
+            if(check(i+1,j+1, row, col) == 1):
+                """TODO"""
+                if grid[i+1][j+1] == '██':
+                    alive_count += 1
+
+
+
 
     return alive_count
 
@@ -47,3 +91,11 @@ def compute_next_generation(grid):
     # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
 
     return next_grid
+
+def check(row, col, row_max, col_max):
+    """TODO"""
+    status = 1
+    #cell lies inside grid
+    if (not(row >= 0 and row <= row_max-1) == True) or (not(col >= 0 and col <= col_max-1) == True):
+        status *= 0
+    return status
