@@ -1,3 +1,4 @@
+```python
 #---------------------------- TASK 1 ----------------------------
 def count_neighbors(grid, row, col):
     """
@@ -15,14 +16,20 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    for r in range(row - 1, row + 2): for c in range(col - 1, col + 2): 
-        if r == row and c == col: 
-                continue 
-        if 0 <= r < len(grid) and 0 <= c < len(grid[0]): 
-            if grid[r][c] == 1: 
-                alive_count += 1
+    for r in range(row - 1, row + 2):
+        for c in range(col - 1, col + 2):
+            
+            # Don't count the cell itself
+            if r == row and c == col:
+                continue
+            
+            # Check that the neighbor is inside the grid
+            if 0 <= r < len(grid) and 0 <= c < len(grid[0]):
+                if grid[r][c] == 1:
+                    alive_count += 1
 
     return alive_count
+
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
@@ -44,11 +51,30 @@ def compute_next_generation(grid):
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
     
-    # Create a new blank grid of the same size, filled with 0s (dead cells)
+    # Create a new blank grid
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    # Check every cell
+    for row in range(rows):
+        for col in range(cols):
+            neighbors = count_neighbors(grid, row, col)
+            
+            # Conway's Game of Life rules
+            
+            # Rule 1 & 2:
+            # A live cell survives with 2 or 3 neighbors
+            if grid[row][col] == 1:
+                if neighbors == 2 or neighbors == 3:
+                    next_grid[row][col] = 1
+            
+            # Rule 3:
+            # A dead cell becomes alive with exactly 3 neighbors
+            else:
+                if neighbors == 3:
+                    next_grid[row][col] = 1
+            
+            # Rule 4:
+            # All other cells remain/become dead (already 0)
 
     return next_grid
+```
