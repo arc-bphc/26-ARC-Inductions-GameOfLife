@@ -7,26 +7,36 @@ def count_neighbors(grid, row, col):
     grid_np = np.array(grid)
 
     """ add dummy neighbours around the border"""
-    padded = np.pad(grid_np, pad_width=1,mode='cosntant',constant_value=0)
+    padded = np.pad(grid_np, pad_width=1,mode='constant',constant_values=0) #padding to make sure that the edge people also get a 3x3 matrix of neighbours
 
-    """ extract 3x3 matrix around the cell [r][c]"""
+    """ extract 3x3 matrix centered the cell [r][c] with it's neighbours"""
 
-    sub_n= padded[row:row+3, col:col+3]
-    return int(np.sum(sub_n) - grid[row][col])
-def new_grid(grid):
+    sub_n= padded[row:row+3, col:col+3] 
+    return int(np.sum(sub_n) - grid[row][col]) # the sum of elements in the sub_n - the p value itself is the live neighbours count
+
+
+def compute_next_generation(grid):
     """ computes new grid after death and survival"""
     grid_np = np.array(grid)
-    row,col = grid_np.shape
-    next_grid = np.zeros((row,col), dtype=int)
+    row,col = grid_np.shape #assiging the values for row and col from the initial grid 
+    next_grid = np.zeros((row,col), dtype=int) #setting the next_grid to zero matrix
 
-    for r in range(row):
-        for r in range(row):
-            for c in range(col):
-                p = grid_np[r][c]
-                live_n = count_neighbors(grid,r,c)
+    for r in range(row): #fixing a row at a time
+         for c in range(col): # checking the columns in each row
+            p = grid_np[r][c]
+            live_n = count_neighbors(grid,r,c)
 
-                 #transtition logic
-                 
+             #transtition logic
+            if live_n == 3:
+                next_grid[r][c] =1
+            elif live_n ==2 and p==1:
+                next_grid[r][c] =1
+            else: 
+                next_grid[r][c] =0
+    return next_grid.tolist()
+
+
+
             
 
 
