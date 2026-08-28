@@ -3,7 +3,6 @@ import time
 import random
 import sys
 import shutil
-
 try:
     from solver import compute_next_generation, count_neighbors
 except ImportError:
