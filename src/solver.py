@@ -14,49 +14,48 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
-    
+    rows = len(grid)
+    cols = len(grid[0]) if rows > 0 else 0
     # TODO: Implement your neighbor-counting logic here!
     #start iterating through the grid
-    for i in range(row):
-        for j in range(col):
-            if(check(i-1,j-1, row, col) == 1):
-                """TODO"""
-                #check() returns 1 means cell is in range
-                #check if cell is alive or dead
-                if grid[i-1][j-1] == '██':
-                    alive_count += 1
-                #alive = '██'
-                #dead = '··'
-                #if alive then alive_count += 1
+    if(check(row-1,col-1, rows, cols) == 1):
+        """TODO"""
+        #check() returns 1 means cell is in range
+        #check if cell is alive or dead
+        if grid[row-1][col-1] == 1:
+            alive_count += 1
+        #alive = '██'
+        #dead = '··'
+        #if alive then alive_count += 1
 
-            if(check(i-1,j, row, col) == 1):
-                """TODO"""
-                if grid[i-1][j] == '██':
-                    alive_count += 1
-            if(check(i-1,j+1, row, col) == 1):
-                """TODO"""
-                if grid[i-1][j+1] == '██':
-                    alive_count += 1
-            if(check(i,j-1, row, col) == 1):
-                """TODO"""
-                if grid[i][j-1] == '██':
-                    alive_count += 1
-            if(check(i,j+1, row, col) == 1):
-                """TODO"""
-                if grid[i-1][j+1] == '██':
-                    alive_count += 1
-            if(check(i+1,j-1, row, col) == 1):
-                """TODO"""
-                if grid[i+1][j-1] == '██':
-                    alive_count += 1
-            if(check(i+1,j, row, col) == 1):
-                """TODO"""
-                if grid[i+1][j] == '██':
-                    alive_count += 1
-            if(check(i+1,j+1, row, col) == 1):
-                """TODO"""
-                if grid[i+1][j+1] == '██':
-                    alive_count += 1
+    if(check(row-1,col, rows, cols) == 1):
+        """TODO"""
+        if grid[row-1][col] == 1:
+            alive_count += 1
+    if(check(row-1,col+1, rows, cols) == 1):
+        """TODO"""
+        if grid[row-1][col+1] == 1:
+            alive_count += 1
+    if(check(row,col-1, rows, cols) == 1):
+        """TODO"""
+        if grid[row][col-1] == 1:
+            alive_count += 1
+    if(check(row,col+1, rows, cols) == 1):
+        """TODO"""
+        if grid[row][col+1] == 1:
+            alive_count += 1
+    if(check(row+1,col-1, rows, cols) == 1):
+        """TODO"""
+        if grid[row+1][col-1] == 1:
+            alive_count += 1
+    if(check(row+1,col, rows, cols) == 1):
+        """TODO"""
+        if grid[row+1][col] == 1:
+            alive_count += 1
+    if(check(row+1,col+1, rows, cols) == 1):
+        """TODO"""
+        if grid[row+1][col+1] == 1:
+            alive_count += 1
 
 
 
@@ -89,6 +88,18 @@ def compute_next_generation(grid):
     # TODO: Iterate through every cell in the `grid`.
     # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
     # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for i in range (rows):
+        for j in range (cols):
+            ac = count_neighbors(grid, i, j)
+            #fewer than 2 live neigbours
+            if ac < 2 and grid[i][j] == 1:
+                next_grid[i][j] = 0
+            elif ac >= 2 and ac <= 3 and grid[i][j] == 1:
+                next_grid[i][j] = 1
+            elif ac > 3 and grid[i][j] == 1:
+                next_grid[i][j] = 0
+            elif ac == 3 and grid[i][j] == 0:
+                next_grid[i][j] = 1
 
     return next_grid
 
