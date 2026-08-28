@@ -1,9 +1,37 @@
 #---------------------------- TASK 1 ----------------------------
+import numpy as np
 def count_neighbors(grid, row, col):
     """
-    Counts the number of alive neighbors for a specific cell in the grid.
-    A cell can have up to 8 neighbors (horizontal, vertical, and diagonal).
-    
+    Counts the number of alive neighbors for a specific cell in the grid using zero padding slicing
+    """
+    grid_np = np.array(grid)
+
+    """ add dummy neighbours around the border"""
+    padded = np.pad(grid_np, pad_width=1,mode='cosntant',constant_value=0)
+
+    """ extract 3x3 matrix around the cell [r][c]"""
+
+    sub_n= padded[row:row+3, col:col+3]
+    return int(np.sum(sub_n) - grid[row][col])
+def new_grid(grid):
+    """ computes new grid after death and survival"""
+    grid_np = np.array(grid)
+    row,col = grid_np.shape
+    next_grid = np.zeros((row,col), dtype=int)
+
+    for r in range(row):
+        for r in range(row):
+            for c in range(col):
+                p = grid_np[r][c]
+                live_n = count_neighbors(grid,r,c)
+
+                 #transtition logic
+                 
+            
+
+
+
+    """"
     Args:
         grid (list of lists): The current 2D state of the game.
         row (int): The row index of the cell.
