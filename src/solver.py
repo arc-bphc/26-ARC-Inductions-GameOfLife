@@ -12,8 +12,20 @@ def count_neighbors(grid, row, col):
     Returns:
         int: The total number of alive neighbors (0 to 8).
     """
-    
+
+
+    neighborsCoords = [[row,col-1], [row,col+1] , [row-1, col] , [row+1,col] , [row-1,col-1] , [row-1,col+1] , [row+1, col - 1] , [row+1, col+1]]
+
     alive_count = 0
+    
+    for coords in neighborsCoords:
+        if(coords[0] < 0 or coords[1] < 0):
+            pass
+
+    if( grid[coords[0]][coords[1]]   ):
+        alive_count = alive_count + 1
+    
+    
     
     # TODO: Implement your neighbor-counting logic here!
 
