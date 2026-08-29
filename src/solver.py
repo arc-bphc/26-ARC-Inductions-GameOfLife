@@ -59,9 +59,9 @@ def compute_next_generation(grid):
                 (next_grid[x])[y] = 0
             elif population < 2: #Underpopulation t
                 (next_grid[x])[y] = 0
-            elif (population == 2 or 3) and old_status == 1: #Survival
+            elif 1< population < 4 and old_status == 1: #Survival
                 (next_grid[x])[y] = 1
             elif (population == 3) and old_status == 0: #Repopulation
                 (next_grid[x])[y] = 1
             
-    return (next_grid)
+    return next_grid
