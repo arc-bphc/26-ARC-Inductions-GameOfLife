@@ -10,7 +10,7 @@ except ImportError:
     def compute_next_generation(grid):
         print("\033[91m[!] Error: Could not import from solver.py\033[0m")
         sys.exit(1)
-    
+
     def count_neighbors(grid, row, col):
         return 0
 
@@ -67,8 +67,8 @@ def get_heatmap_color(grid, r, c):
     try:
         neighbors = count_neighbors(grid, r, c)
     except Exception:
-        neighbors = 0 
-        
+        neighbors = 0
+
     if neighbors <= 1:
         return '\033[38;5;33m'
     elif neighbors == 2:
@@ -80,35 +80,35 @@ def get_heatmap_color(grid, r, c):
 
 def print_grid(grid, generation, seed_type, paused, first_frame=False):
     clear_screen(first_frame)
-    
+
     term_cols, term_lines = shutil.get_terminal_size((80, 24))
-    
+
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
     box_width = cols * 2
-    
+
     pad_left_str = " " * max(0, (term_cols - box_width - 2) // 2)
     pad_top_lines = max(0, (term_lines - (rows + 6)) // 2)
-    
+
     output = []
     output.extend([""] * pad_top_lines)
-    
+
     output.append(f"{pad_left_str}{COLOR_BORDER}╭{'─' * box_width}╮{RESET}")
-    
+
     title = " ARC'S GAME OF RETARDATION "
     t_pad = (box_width - len(title)) // 2
     output.append(f"{pad_left_str}{COLOR_BORDER}│{' ' * t_pad}{COLOR_TITLE}{title}{COLOR_BORDER}{' ' * (box_width - len(title) - t_pad)}│{RESET}")
-    
+
     status_text = "PAUSED " if paused else "PLAYING"
     stats_raw = f" Gen: {generation:05d} | State: {status_text} | Seed: {seed_type.upper()} "
     s_pad = (box_width - len(stats_raw)) // 2
-    
+
     status_colored = f"{COLOR_PAUSE}PAUSED {COLOR_STATS}" if paused else f"{COLOR_PLAY}PLAYING{COLOR_STATS}"
     stats_colored = f" Gen: {generation:05d} | State: {status_colored} | Seed: {seed_type.upper()} "
-    
+
     output.append(f"{pad_left_str}{COLOR_BORDER}│{COLOR_STATS}{' ' * s_pad}{stats_colored}{' ' * (box_width - len(stats_raw) - s_pad)}{COLOR_BORDER}│{RESET}")
     output.append(f"{pad_left_str}{COLOR_BORDER}├{'─' * box_width}┤{RESET}")
-    
+
     for r, row in enumerate(grid):
         row_str = f"{pad_left_str}{COLOR_BORDER}│{RESET}"
         for c, cell in enumerate(row):
@@ -119,31 +119,31 @@ def print_grid(grid, generation, seed_type, paused, first_frame=False):
                 row_str += f"{COLOR_DEAD}{CHAR_DEAD}{RESET}"
         row_str += f"{COLOR_BORDER}│{RESET}"
         output.append(row_str)
-        
+
     output.append(f"{pad_left_str}{COLOR_BORDER}╰{'─' * box_width}╯{RESET}")
-    
+
     instr = "Press [SPACE] to Play/Pause, [Q] to Quit"
     i_pad = " " * max(0, (term_cols - len(instr)) // 2)
     output.append(f"{i_pad}{COLOR_MUTED}{instr}{RESET}")
-    
+
     sys.stdout.write("\n".join(output) + "\n")
     sys.stdout.flush()
 
 def get_seed(seed_type='random', rows=20, cols=40):
     grid = [[0 for _ in range(cols)] for _ in range(rows)]
-    
+
     if seed_type == 'glider':
         grid[1][2] = 1
         grid[2][3] = 1
         grid[3][1] = 1
         grid[3][2] = 1
         grid[3][3] = 1
-        
+
     elif seed_type == 'blinker':
         grid[5][5] = 1
         grid[5][6] = 1
         grid[5][7] = 1
-        
+
     elif seed_type == 'pulsar':
         center_r, center_c = rows // 2, cols // 2
         for r, c in [(2,1), (3,1), (4,1), (1,2), (1,3), (1,4),
@@ -152,32 +152,32 @@ def get_seed(seed_type='random', rows=20, cols=40):
             grid[center_r - r][center_c + c] = 1
             grid[center_r + r][center_c - c] = 1
             grid[center_r + r][center_c + c] = 1
-            
+
     else:
         for r in range(rows):
             for c in range(cols):
                 grid[r][c] = random.choices([0, 1], weights=[80, 20])[0]
-                
+
     return grid
 
 def main():
     ROWS = 20
     COLS = 35
     TICK_SPEED = 0.1
-    #---------------------------- 
+    #----------------------------
     SEED_TYPE = 'random' #glider/blinker/pulsar (default: random)
-    #---------------------------- 
-    
+    #----------------------------
+
     grid = get_seed(SEED_TYPE, ROWS, COLS)
     generation = 0
-    
+
     last_term_size = shutil.get_terminal_size((80, 24))
     first_frame = True
     paused = True
     last_tick_time = time.time()
-    
+
     term_settings = setup_terminal()
-    
+
     try:
         while True:
             current_term_size = shutil.get_terminal_size((80, 24))
@@ -193,15 +193,15 @@ def main():
 
             print_grid(grid, generation, SEED_TYPE, paused, first_frame)
             first_frame = False
-            
+
             now = time.time()
             if not paused and (now - last_tick_time) >= TICK_SPEED:
                 grid = compute_next_generation(grid)
                 generation += 1
                 last_tick_time = now
-                
+
             time.sleep(0.03)
-            
+
     except KeyboardInterrupt:
         pass
     except Exception as e:
