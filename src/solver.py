@@ -1,34 +1,140 @@
 #---------------------------- TASK 1 ----------------------------
 def count_neighbors(grid, row, col):
-    """
-    Count the number of live neighbors around (row, col).
-    Uses bounded edges (cells outside the grid count as dead).
-    """
-    rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
- 
+
+    rows = len(grid)-1
+    cols = len(grid[0])-1
     count = 0
-    for dr in (-1, 0, 1):
-        for dc in (-1, 0, 1):
-            if dr == 0 and dc == 0:
-                continue
-            r, c = row + dr, col + dc
-            if 0 <= r < rows and 0 <= c < cols:
-                count += grid[r][c]
+    if row == 0:
+        if col ==0:
+            if grid[0][1]==1:
+                count += 1
+            if grid[1][1]==1:
+                count += 1
+            if grid[1][0]==1:
+                count += 1
+        elif col == cols:
+            if grid[0][cols-1]==1:
+                count += 1
+            if grid[1][cols-1]==1:
+                count += 1
+            if grid[1][cols]==1:
+                count += 1
+        else:
+            if grid[0][col+1]==1:
+                count += 1
+            if grid[0][col-1]==1:
+                count += 1
+            if grid[1][col+1]==1:
+                count += 1
+            if grid[1][col-1]==1:
+                count += 1
+            if grid[1][col]==1:
+                count += 1
+    elif col ==0:
+        if row ==0:
+            if grid[0][1]==1:
+                count += 1
+            if grid[1][1]==1:
+                count += 1
+            if grid[1][0]==1:
+                count += 1
+        elif row == rows:
+            if grid[row-1][0]==1:
+                count+=1
+            if grid[row-1][1]==1:
+                count+=1
+            if grid[row][1]==1:
+                count+=1
+            
+        else:
+            if grid[row+1][0]==1:
+                count += 1
+            if grid[row-1][0]==1:
+                count += 1
+            if grid[row+1][1]==1:
+                count += 1
+            if grid[row-1][1]==1:
+                count += 1
+            if grid[row][1]==1:
+                count += 1
+    elif row ==rows:
+        if col ==cols:
+            if grid[row-1][col]==1:
+                count+=1
+            if grid[row-1][col-1]==1:
+                count+=1
+            if grid[row][col-1]==1:
+                count+=1
+        elif col ==0:
+            if grid[row-1][0]==1:
+                count+=1
+            if grid[row-1][1]==1:
+                count+=1
+            if grid[row][1]==1:
+                count+=1
+        else:
+            if grid[row-1][col]==1:
+                count+=1
+            if grid[row-1][col+1]==1:
+                count+=1
+            if grid[row-1][col-1]==1:
+                count+=1
+            if grid[row][col+1]==1:
+                count+=1
+            if grid[row-1][col-1]==1:
+                count+=1
+    elif col==cols:
+        if row==rows:
+            if grid[row-1][col]==1:
+                count+=1
+            if grid[row-1][col-1]==1:
+                count+=1
+            if grid[row][col-1]==1:
+                count+=1
+        elif row==0:
+            if grid[0][cols-1]==1:
+                count += 1
+            if grid[1][cols-1]==1:
+                count += 1
+            if grid[1][cols]==1:
+                count += 1
+        else:
+            if grid[row][col-1]==1:
+                count+=1
+            if grid[row+1][col-1]==1:
+                count+=1
+            if grid[row-1][col-1]==1:
+                count+=1
+            if grid[row-1][col]==1:
+                count+=1
+            if grid[row+1][col]==1:
+                count+=1
+    elif row>rows:
+        pass
+    elif col>cols:
+        pass
+    else:
+        if grid[row][col+1]==1:
+            count+=1
+        if grid[row][col-1]==1:
+            count+=1
+        if grid[row+1][col+1]==1:
+            count+=1
+        if grid[row+1][col-1]==1:
+            count+=1
+        if grid[row-1][col+1]==1:
+            count+=1
+        if grid[row-1][col-1]==1:
+            count+=1
+        if grid[row+1][col]==1:
+            count+=1
+        if grid[row-1][col]==1:
+            count+=1
     return count
- 
- 
-def compute_next_generation(grid):
-    """
-    Apply Conway's Game of Life rules to produce the next generation.
- 
-    Rules:
-      - A live cell with 2 or 3 live neighbors survives.
-      - A dead cell with exactly 3 live neighbors becomes alive.
-      - All other cells die or stay dead.
-    """
+
+def compute_next_generation(grid)
     rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
+    cols = len(grid[0]) 
  
     new_grid = [[0 for _ in range(cols)] for _ in range(rows)]
  
@@ -45,4 +151,3 @@ def compute_next_generation(grid):
                 new_grid[r][c] = 0
  
     return new_grid
- 
