@@ -15,20 +15,16 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
-    
-    for r in (rows -1, rows+2):
-        for c in (col-1, col+2):
-            # Skip the cell itself
-            if r == 0 and c == 0:
+    for r in range(row - 1, row + 2):
+        for c in range(col - 1, col + 2):
+            # Don't count the cell itself
+            if r == row and c == col:
                 continue
-            
-            
-            
-            # Make sure the neighbor is inside the grid bounds
-            if 0 <= r < rows and 0 <= c < cols:
-                alive_count += grid[r][c]
+
+            # Check that the neighbour is inside the grid
+            if 0 <= r < len(grid) and 0 <= c < len(grid[0]):
+                if grid[r][c] == 1:
+                    alive_count += 1
 
     return alive_count
 
@@ -55,22 +51,18 @@ def compute_next_generation(grid):
     # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    for row in range(rows):
-        for col in range(cols):
-            neighbors = count_neighbors(grid, row, col)
-            is_alive = grid[row][col] == 1
-            
-            if is_alive:
-                # Rules 1, 2, 3: survival only with 2 or 3 live neighbors
+    # Iterate through every cell in the `grid`.
+    # Use your count_neighbors function to find out how many neighbors it has.
+    # Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for r in range(rows):
+        for c in range(cols):
+            neighbors = count_neighbors(grid, r, c)
+
+            if grid[r][c] == 1:
                 if neighbors == 2 or neighbors == 3:
-                    next_grid[row][col] = 1
-                else:
-                    next_grid[row][col] = 0
+                    next_grid[r][c] = 1
             else:
-                # Rule 4: reproduction with exactly 3 live neighbors
                 if neighbors == 3:
-                    next_grid[row][col] = 1
-                else:
-                    next_grid[row][col] = 0
+                    next_grid[r][c] = 1
 
     return next_grid
