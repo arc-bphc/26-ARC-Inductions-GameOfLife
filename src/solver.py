@@ -15,7 +15,20 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    # TODO: Implement your neighbor-counting logic here!
+    offsets = [-1, 0, 1]
+
+    for r in offsets:
+        for c in offsets:
+            try:
+                # pp explained how negative values exists and is like unsigned int in cpp 🙂wtf
+                if row + r < 0 or col + c < 0:
+                    continue
+                alive_count += grid[row + r][col + c]
+            except IndexError:
+                continue
+
+    # since we added thevalueof point we are observing/selected, we have to remove it to count the real number of alive neighbhors , i could unneccasarily overcomplicate it with an if else loll
+    alive_count -= grid[row][col]
 
     return alive_count
 
@@ -35,15 +48,23 @@ def compute_next_generation(grid):
           You must create a new grid to store the updated states, otherwise 
           your changes will mess up the neighbor counts for subsequent cells!
     """
-    
     rows = len(grid)
     cols = len(grid[0]) if rows > 0 else 0
-    
-    # Create a new blank grid of the same size, filled with 0s (dead cells)
+    #bruhh i didnt visualize the code  and i would have definitely modified the old grid loll
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
-    
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
-
+ 
+    for R in range(len(grid)):
+        for C in range(len(grid[R])):
+ 
+            n = count_neighbors(grid, R, C)  
+ 
+            if grid[R][C] == 1 and (n == 2 or n == 3):
+                next_grid[R][C] = 1
+            elif grid[R][C] == 1 and (n < 2 or n > 3):
+                next_grid[R][C] = 0
+            elif grid[R][C] == 0 and n == 3:
+                next_grid[R][C] = 1
+            else:
+                next_grid[R][C] = 0
+ 
     return next_grid
