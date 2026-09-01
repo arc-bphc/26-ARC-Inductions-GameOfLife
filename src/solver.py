@@ -18,19 +18,7 @@ def count_neighbors(grid, row, col):
     # TODO: Implement your neighbor-counting logic here!
 
         # in grid[][] square brackets take index numbers
-    # storing the values in neighbouring cells in lists
-        # index number corresponding to neighbour location in neighbour status 
-        # top_left = 0 ; top = 1 ; top_right = 2 ; left = 3; right = 4; bottom_left = 5; bottom = 6 ; bottom_right = 7
 
-
-    neighbor_status = [grid[row-1][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0 , #0
-                       grid[row-1][col] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #1
-                       grid[row-1][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0, #2
-                       grid[row][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #3
-                       grid [row][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,  #4
-                       grid[row+1][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0, #5
-                       grid[row+1][col] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #6
-                       grid[row+1][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0] #7
 
     # boundary conditions 
     # index number of row/column cant be negative
@@ -38,6 +26,23 @@ def count_neighbors(grid, row, col):
     # if these boundary conditions are exceeded we set value of these neighbour locations to 0 in our list 
     # this will exclude them from live calculation 
     # included the boundary conditions before passing that index number into grid and storing in our list 
+
+    b_cond_1 = row-1 > -1 
+    b_cond_2 = col-1 > -1
+    b_cond_3 = row + 1 <= len(grid) - 1 
+    b_cond_4 = col + 1 <= len(grid[0]) -1
+
+    # storing the values in neighbouring cells in lists
+    # index number corresponding to neighbour location in neighbour status 
+
+    neighbor_status = [grid[row-1][col-1] if b_cond_1 and b_cond_2 else 0 ,#0 top left
+                       grid[row-1][col] if b_cond_1 else 0,                #1 top
+                       grid[row-1][col+1] if b_cond_1 and b_cond_4 else 0, #2 top right
+                       grid[row][col-1] if b_cond_2 else 0,                #3 left
+                       grid [row][col+1] if b_cond_4 else 0,               #4 right
+                       grid[row+1][col-1] if b_cond_3 and b_cond_2 else 0, #5 bottom left
+                       grid[row+1][col] if b_cond_3 else 0,                #6 bottom
+                       grid[row+1][col+1] if b_cond_3 and b_cond_4 else 0] #7 bottom right
 
 
     #checking alive status of each neighbour, increment 1 to alive counter if alive 
@@ -120,11 +125,13 @@ def compute_next_generation(grid):
 
     return next_grid
 
-
+# INTERATION 1
 # bug 1 grid[0] is given back as list, we have subtracted -1 from it, integer arithmetic is not possibel
     #fix = write -1 outside len function
 # logic error, for dead cell in compute next gen wrote >3 as condition for reproduction
     #fix change to ==3 
+
+# ITERATION 2
 # error : list index is out of range; we cannot pass row+1 as the index to grid[][] as that index number doesnt exist
         # currently even if row/col passed exceeds index number first we have passed it to grid which will return error
         # after that we have applied boundary condition and changed its value to 0
@@ -133,3 +140,18 @@ def compute_next_generation(grid):
 # error in comput_next_generation : at end, while incrementing when c= 8, 1st if will make it 9, 
         # second if cathes immediately and moves to next column, this will skip last column entirely
     # fix = use elif instead of if in second part
+
+#ITERATION 3 
+# error : edges not rendering in engine , due to logical error in boundary condition, 
+        # eg, for cells at top edge, row -1 is negative is considered for boundary condition in each neighbour,
+        # so even if one of the neighbour is out of bounds, because we have used and boundary condition becomes false for all 
+        # thus neighbor status store all 0 values and alive count = 0 
+    
+    #fix1 : change the boundary conditions, custom set for each neighbour 
+
+    #fix2 : fix the boundary conditon, 
+            #row -1 >= 0 changed to row-1 > -1, 
+            #split boundary condition into 4 different parts and selected relevant combination of condition for each neighbour
+            
+
+     
