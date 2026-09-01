@@ -1,49 +1,106 @@
-#---------------------------- TASK 1 ----------------------------
+# ---------------------------- TASK 1 ----------------------------
+
 def count_neighbors(grid, row, col):
     """
-    Counts the number of alive neighbors for a specific cell in the grid.
-    A cell can have up to 8 neighbors (horizontal, vertical, and diagonal).
-    
-    Args:
-        grid (list of lists): The current 2D state of the game.
-        row (int): The row index of the cell.
-        col (int): The column index of the cell.
-        
-    Returns:
-        int: The total number of alive neighbors (0 to 8).
-    """
-    
-    alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+    This function counts how many alive cells (1s) are
+    present around the given cell.
 
+    Each cell can have a maximum of 8 neighbors:
+    top-left, top, top-right,
+    left, right,
+    bottom-left, bottom, bottom-right.
+    """
+    alive_count = 0
+
+    # We check up and down row
+    for r in range(row - 1, row + 2):
+
+        # We check left & right column
+        for c in range(col - 1, col + 2):
+
+            # ERROR IN THE OLD LOGIC:
+            # The loops also include the cell itself. Dont count that as cell and its own neighbour 
+            
+            # CHANGE: (figured this out myself)
+           
+            if r == row and c == col:
+                continue
+
+            # ERROR IN THE OLD LOGIC:
+            # We have to be careful when the cell is at an edge or corner of the grid.
+            
+            # CHANGE: (understood but didnt know how to code it)
+            # Check that r and c are actually inside the grid
+            
+            if 0 <= r < len(grid) and 0 <= c < len(grid[0]):
+
+                # Add the value of the neighboring cell.
+                # 1 = alive, 0 = dead.
+                alive_count = alive_count + grid[r][c]
+
+    # Return the total number of alive neighbors
     return alive_count
 
-#---------------------------- TASK 2 ----------------------------
+
+# ---------------------------- TASK 2 ----------------------------
+
 def compute_next_generation(grid):
     """
-    Generates the next state of the grid based on Conway's rules.
-    
-    Args:
-        grid (list of lists): The current 2D state of the game.
-        
-    Returns:
-        list of lists: A BRAND NEW 2D grid representing the next generation.
-        
-    Note:
-        - Do NOT modify the original `grid` directly while iterating through it. 
-          You must create a new grid to store the updated states, otherwise 
-          your changes will mess up the neighbor counts for subsequent cells!
+    Creates the next generation of the Game of Life.
+
+    IMPORTANT:
+    We create a completely NEW grid instead of changing
+    the original grid while checking it.
     """
-    
+
     rows = len(grid)
-    cols = len(grid[0]) if rows > 0 else 0
+
+    # returns an empty grid
+    if rows == 0:
+        return []
+
+    cols = len(grid[0])
+
+    # CHANGE: (used AI to identify this error)
+    # Create a new grid filled with 0s.
     
-    # Create a new blank grid of the same size, filled with 0s (dead cells)
+    # This is important because we must not change the original grid while calculating the next generation.
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
-    
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+
+    # Go through every cell in the grid
+    for r in range(rows):
+        for c in range(cols):
+
+            # Find the number of alive neighbors
+            neighbors = count_neighbors(grid, r, c)
+
+            # --------------------------------------------------
+            # RULES FOR A LIVE CELL
+            # --------------------------------------------------
+
+            if grid[r][c] == 1:
+
+                # ERROR IN THE OLD LOGIC:
+                #(The old code mainly used the number of neighbors without first checking whether the current cell was alive or dead.)
+                
+                # CHANGE:
+                # First check if the current cell is alive.
+                
+                
+                if neighbors == 2 or neighbors == 3:
+                    next_grid[r][c] = 1
+
+            
+
+            # --------------------------------------------------
+            # RULE FOR A DEAD CELL
+            # --------------------------------------------------
+
+            else:
+
+             # Makes the dead cell alive if it has 3 neighbours.
+                
+                if neighbors == 3:
+                    next_grid[r][c] = 1
 
     return next_grid
