@@ -51,7 +51,7 @@ def count_neighbors(grid, row, col):
         neighbor_status[5] = 0
         neighbor_status[6] = 0
         neighbor_status[7] = 0
-    if col + 1 > len(grid) -1 : 
+    if col + 1 > len(grid[0]) -1 : #as we have taken rectangualr grid, coulmn length of all is same, so we find length of 1st row (0index) of grid 
         neighbor_status[2] = 0
         neighbor_status[4] = 0
         neighbor_status[7] = 0
@@ -63,7 +63,6 @@ def count_neighbors(grid, row, col):
 
     return alive_count
 
-    return alive_count
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
@@ -90,6 +89,49 @@ def compute_next_generation(grid):
     
     # TODO: Iterate through every cell in the `grid`.
     # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid.
+
+    #define row and column variables to be passed to the counter function as 0,0 outside loop
+    #write in a while loop, condition while row and column index is less than index of last cell.
+        #1 starting with index numbers 0,0 
+        #2 find neightbor alive count by calling counter funtion 
+        #3 apply game of life rules 
+        #4 store function value as 0 or 1 in new grid 
+        #5 increment to next cell in same row, add logic such that when it hits boundary jumps to next column 
+
+    r = 0 #var with row index no
+    c = 0 #var with column index number 
+    while r <= len(grid)-1 and c <= len(grid[0]-1) : #len(grid)-1 and len(grid[0]-1 is cell address of the last cell)
+        live_neighbors = count_neighbors(grid,r,c)   #grid is the name of first grid created by engine # returns alive_count 
+
+        #applying rule of life 
+        #if it is alive we apply rules 1,2,3
+        #if it is dead we check to apply final rule 
+        if grid[r][c] == 1 :               # if cell is alive 
+            if live_neighbors < 2:         # Underpopulation ; saved to next grid as dead 
+                next_grid[r][c] = 0             
+            if 2 <= live_neighbors < 4:    # survival ; saved to next grid as live
+                next_grid[r][c] = 1
+            if live_neighbors > 3:         # overpopulation ; saved to next grid as dead
+                next_grid[r][c] = 0
+
+        if grid[r][c] == 0 :
+            if live_neighbors > 3:
+                next_grid[r][c] = 1        # reproduction ; saved to next grid as live 
+            else:
+                next_grid[r][c] = 0        # otherwise stays dead 
+
+
+        # now we have applied rules of life and successfully stored it in the new grid for the 0,0 index cell
+        # now we have to increment to next cell in the row 
+
+        # but we have to make sure to jump to next row if final column of this row reached 
+
+        if c <len(grid[0]-1) :  
+            c += 1
+        if c == len(grid[0]-1) :  # if the c used in this loop was the final index number, we set cto 0 and move to next row 
+            c = 0
+            r +=1
+        # but what if we reach final row ? we have defined while loop as such that loop will exit when we reach final cell
 
     return next_grid
