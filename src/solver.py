@@ -17,6 +17,52 @@ def count_neighbors(grid, row, col):
     
     # TODO: Implement your neighbor-counting logic here!
 
+        # in grid[][] square brackets take index numbers
+    # storing the values in neighbouring cells in lists
+        # index number corresponding to neighbour location in neighbour status 
+        # top_left = 0 ; top = 1 ; top_right = 2 ; left = 3; right = 4; bottom_left = 5; bottom = 6 ; bottom_right = 7
+
+
+    neighbor_status = [grid[row-1][col-1], #0
+                       grid[row-1][col],   #1
+                       grid[row-1][col+1], #2
+                       grid[row][col-1],   #3
+                       grid [row][col+1],  #4
+                       grid[row+1][col-1], #5
+                       grid[row+1][col],   #6
+                       grid[row+1][col+1]] #7
+
+    # boundary conditions 
+    # index number of row/column cant be negative 
+    # index number of row / column cant be greater than index number of last row/column (grid length - 1)
+    # if these boundary conditions are exceeded we set value of these neighbour locations to 0 in our list 
+    # this will exclude them from live calculation 
+
+    if row-1 < 0:
+        neighbor_status[0] = 0
+        neighbor_status[1] = 0
+        neighbor_status[2] = 0
+    if col-1 < 0:
+        neighbor_status[0] = 0
+        neighbor_status[3] = 0
+        neighbor_status[5] = 0
+
+    if row + 1 > len(grid) - 1 : 
+        neighbor_status[5] = 0
+        neighbor_status[6] = 0
+        neighbor_status[7] = 0
+    if col + 1 > len(grid) -1 : 
+        neighbor_status[2] = 0
+        neighbor_status[4] = 0
+        neighbor_status[7] = 0
+
+    #checking alive status of each neighbour, increment 1 to alive counter if alive 
+    for cell in neighbor_status:
+        if cell == 1:
+            alive_count += 1
+
+    return alive_count
+
     return alive_count
 
 #---------------------------- TASK 2 ----------------------------
