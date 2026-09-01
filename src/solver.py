@@ -101,7 +101,7 @@ def compute_next_generation(grid):
 
     r = 0 #var with row index no
     c = 0 #var with column index number 
-    while r <= len(grid)-1 and c <= len(grid[0]-1) : #len(grid)-1 and len(grid[0]-1 is cell address of the last cell)
+    while r <= len(grid)-1 and c <= len(grid[0])-1 : #len(grid)-1 and len(grid[0]-1 is cell address of the last cell)
         live_neighbors = count_neighbors(grid,r,c)   #grid is the name of first grid created by engine # returns alive_count 
 
         #applying rule of life 
@@ -116,7 +116,7 @@ def compute_next_generation(grid):
                 next_grid[r][c] = 0
 
         if grid[r][c] == 0 :
-            if live_neighbors > 3:
+            if live_neighbors == 3:
                 next_grid[r][c] = 1        # reproduction ; saved to next grid as live 
             else:
                 next_grid[r][c] = 0        # otherwise stays dead 
@@ -127,11 +127,18 @@ def compute_next_generation(grid):
 
         # but we have to make sure to jump to next row if final column of this row reached 
 
-        if c <len(grid[0]-1) :  
+        if c <len(grid[0])-1 :  
             c += 1
-        if c == len(grid[0]-1) :  # if the c used in this loop was the final index number, we set cto 0 and move to next row 
+        if c == len(grid[0])-1 :  # if the c used in this loop was the final index number, we set cto 0 and move to next row 
             c = 0
             r +=1
         # but what if we reach final row ? we have defined while loop as such that loop will exit when we reach final cell
 
     return next_grid
+
+
+# bug 1 grid[0] is given back as list, we have subtracted -1 from it, integer arithmetic is not possibel
+    #fix = write -1 outside len function
+# logic error, for dead cell in compute next gen wrote >3 as condition for reproduction
+    #fix change to ==3 
+# 
