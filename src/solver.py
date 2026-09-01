@@ -23,38 +23,22 @@ def count_neighbors(grid, row, col):
         # top_left = 0 ; top = 1 ; top_right = 2 ; left = 3; right = 4; bottom_left = 5; bottom = 6 ; bottom_right = 7
 
 
-    neighbor_status = [grid[row-1][col-1], #0
-                       grid[row-1][col],   #1
-                       grid[row-1][col+1], #2
-                       grid[row][col-1],   #3
-                       grid [row][col+1],  #4
-                       grid[row+1][col-1], #5
-                       grid[row+1][col],   #6
-                       grid[row+1][col+1]] #7
+    neighbor_status = [grid[row-1][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0 , #0
+                       grid[row-1][col] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #1
+                       grid[row-1][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0, #2
+                       grid[row][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #3
+                       grid [row][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,  #4
+                       grid[row+1][col-1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0, #5
+                       grid[row+1][col] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0,   #6
+                       grid[row+1][col+1] if row-1 >= 0 and col-1 >= 0 and row + 1 <= len(grid) - 1 and col + 1 <= len(grid[0]) -1 else 0] #7
 
     # boundary conditions 
-    # index number of row/column cant be negative 
+    # index number of row/column cant be negative
     # index number of row / column cant be greater than index number of last row/column (grid length - 1)
     # if these boundary conditions are exceeded we set value of these neighbour locations to 0 in our list 
     # this will exclude them from live calculation 
+    # included the boundary conditions before passing that index number into grid and storing in our list 
 
-    if row-1 < 0:
-        neighbor_status[0] = 0
-        neighbor_status[1] = 0
-        neighbor_status[2] = 0
-    if col-1 < 0:
-        neighbor_status[0] = 0
-        neighbor_status[3] = 0
-        neighbor_status[5] = 0
-
-    if row + 1 > len(grid) - 1 : 
-        neighbor_status[5] = 0
-        neighbor_status[6] = 0
-        neighbor_status[7] = 0
-    if col + 1 > len(grid[0]) -1 : #as we have taken rectangualr grid, coulmn length of all is same, so we find length of 1st row (0index) of grid 
-        neighbor_status[2] = 0
-        neighbor_status[4] = 0
-        neighbor_status[7] = 0
 
     #checking alive status of each neighbour, increment 1 to alive counter if alive 
     for cell in neighbor_status:
@@ -129,7 +113,7 @@ def compute_next_generation(grid):
 
         if c <len(grid[0])-1 :  
             c += 1
-        if c == len(grid[0])-1 :  # if the c used in this loop was the final index number, we set cto 0 and move to next row 
+        elif c == len(grid[0])-1 :  # if the c used in this loop was the final index number, we set cto 0 and move to next row 
             c = 0
             r +=1
         # but what if we reach final row ? we have defined while loop as such that loop will exit when we reach final cell
@@ -141,4 +125,11 @@ def compute_next_generation(grid):
     #fix = write -1 outside len function
 # logic error, for dead cell in compute next gen wrote >3 as condition for reproduction
     #fix change to ==3 
-# 
+# error : list index is out of range; we cannot pass row+1 as the index to grid[][] as that index number doesnt exist
+        # currently even if row/col passed exceeds index number first we have passed it to grid which will return error
+        # after that we have applied boundary condition and changed its value to 0
+    
+    # fix : apply boundary condition before passing the number to grid[][] and storing in list, stores 0 if conditions not met 
+# error in comput_next_generation : at end, while incrementing when c= 8, 1st if will make it 9, 
+        # second if cathes immediately and moves to next column, this will skip last column entirely
+    # fix = use elif instead of if in second part
