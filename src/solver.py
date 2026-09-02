@@ -14,8 +14,22 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
+    rows = len(grid)
+    cols = len(grid[0])
     
-    # TODO: Implement your neighbor-counting logic here!
+    # Offsets for all 8 surrounding cells
+    directions = [
+        (-1, -1), (-1, 0), (-1, 1),
+        ( 0, -1),          ( 0, 1),
+        ( 1, -1), ( 1, 0), ( 1, 1)
+    ]
+    
+    for dr, dc in directions:
+        r, c = row + dr, col + dc
+        # Stay strictly within grid boundaries (0 to rows-1 and 0 to cols-1)
+        if 0 <= r < rows and 0 <= c < cols:
+            if grid[r][c] == 1:
+                alive_count += 1
 
     return alive_count
 
@@ -29,11 +43,6 @@ def compute_next_generation(grid):
         
     Returns:
         list of lists: A BRAND NEW 2D grid representing the next generation.
-        
-    Note:
-        - Do NOT modify the original `grid` directly while iterating through it. 
-          You must create a new grid to store the updated states, otherwise 
-          your changes will mess up the neighbor counts for subsequent cells!
     """
     
     rows = len(grid)
@@ -42,8 +51,17 @@ def compute_next_generation(grid):
     # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for r in range(rows):
+        for c in range(cols):
+            neighbors = count_neighbors(grid, r, c)
+            is_alive = grid[r][c] == 1
+            
+            # Survival rule: Live cell with 2 or 3 neighbors survives
+            if is_alive and neighbors in (2, 3):
+                next_grid[r][c] = 1
+            # Reproduction rule: Dead cell with exactly 3 neighbors comes alive
+            elif not is_alive and neighbors == 3:
+                next_grid[r][c] = 1
+            # Underpopulation (<2) & Overpopulation (>3) stay 0 (default in next_grid)
 
     return next_grid
