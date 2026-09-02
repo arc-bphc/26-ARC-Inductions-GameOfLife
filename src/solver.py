@@ -12,15 +12,41 @@ def count_neighbors(grid, row, col):
     Returns:
         int: The total number of alive neighbors (0 to 8).
     """
-    
     alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
-
+    rows = len(grid)
+    cols = len(grid[0])
+    for d_row in [-1, 0, 1]:
+        for d_col in [-1, 0, 1]:
+            if d_row == 0 and d_col == 0:
+                continue
+            n_row = row + d_row
+            n_col = col + d_col
+            if 0 <= n_row < rows and 0 <= n_col < cols:
+                if grid[n_row][n_col] == 1:
+                    alive_count += 1
     return alive_count
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    new_grid = [[0 for _ in range(cols)] for _ in range(rows)]
+    for r in range(rows):
+        for c in range(cols):
+            neighbors = count_neighbors(grid, r, c)
+            if grid[r][c] == 1:
+                if neighbors == 2 or neighbors == 3:
+                    new_grid[r][c] = 1
+                else:
+                    new_grid[r][c] = 0
+            elif grid[r][c] == 0:
+                if neighbors == 3:
+                    new_grid[r][c] = 1
+                else:
+                    new_grid[r][c] = 0
+    return new_grid
+
+
     """
     Generates the next state of the grid based on Conway's rules.
     
