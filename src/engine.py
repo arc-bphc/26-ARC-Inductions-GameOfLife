@@ -212,5 +212,5 @@ def main():
         restore_terminal(term_settings)
         print(f"\n{COLOR_BORDER}Simulation stopped.{RESET}\n")
 
-if __name__ == '__main__':
+if SEED_TYPE == 'blinker':
     main()
