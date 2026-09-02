@@ -12,12 +12,28 @@ def count_neighbors(grid, row, col):
     Returns:
         int: The total number of alive neighbors (0 to 8).
     """
+    nr= len(grid)
+    nc= len(grid[0])
+    count=0
+    '''
+    +++           +++  
+    +.+ or +.+ or +.+
+    +++    +++ 
     
-    alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+    '''
 
-    return alive_count
+    for i in range(-1, 2):
+        for j in range(-1, 2):                     # to index into all the neighbor cells
+            if i == 0 and j == 0:
+                continue                            # to skip the center cell since the neighbor count is required for each
+            r = row + i                         
+            c = col + j
+            if 0 <= r < nr and 0 <= c < nc:         # this effectively deals with the boundary conditions
+                if grid[r][c] == 1:                 #for example: if the cell is in the first row r=0, when i attains -1 controlis unable to enter this if block hence no counting occurs 
+                    count += 1
+
+    return count
+
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
@@ -45,5 +61,29 @@ def compute_next_generation(grid):
     # TODO: Iterate through every cell in the `grid`.
     # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
     # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for i in range(0,len(grid)):
+        for j in range(0,len(grid[0])):
+            neighbors = count_neighbors(grid, i, j)
+            '''                                           # you may ignore this, this part is for my reference(caveat) 
+            if neighbors < 2:                             # strictly lesser than 2 (underpopulation)
+                 next_grid[i][j]=0
+            #elif neighbors == 2 or neighbors == 3:       # my mistake here i was causing dead cells to reincarnate only because they had two neighbors
+                 #next_grid[i][j]=1
+            elif neighbors > 3:                           
+                 next_grid[i][j]=0
+            elif neighbors ==3 and grid[i][j]==0:         #condition for reproduction
+                 next_grid[i][j]=1
+            '''
 
-    return next_grid
+            if grid[i][j] == 1:  # Cell is alive
+                if neighbors == 2 or neighbors == 3:
+                    next_grid[i][j] = 1
+                else:
+                    next_grid[i][j] = 0                  #deals with for overpopulation when neighbors>3 and cell is killed if it has less than 2 living neighbors
+
+            else:  # Cell is dead
+                if neighbors == 3:
+                    next_grid[i][j] = 1                  #to allow reproduction
+                else:
+                    next_grid[i][j] = 0                  #this ensures that having two living neighbors will not lead to the cell's reincarnation
+    return next_grid 
