@@ -14,8 +14,14 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
-    
-    # TODO: Implement your neighbor-counting logic here!
+    for i in range(row-1,row+2):
+        for j in range(col-1,col+2):
+            # To check if the neighbor is within the grid bounds
+            if (0 <= i < len(grid)) and (0 <= j < len(grid[0])):
+                # To skip counting the cell itself
+                if (i, j) != (row, col):
+                    if grid[i][j] == 1:
+                        alive_count += 1
 
     return alive_count
 
@@ -42,8 +48,18 @@ def compute_next_generation(grid):
     # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    for i in range(rows):
+        for j in range(cols):
+            alive_neighbors = count_neighbors(grid, i, j)
+            if grid[i][j] == 1:  # Current cell is alive
+                if alive_neighbors < 2 or alive_neighbors > 3:
+                    next_grid[i][j] = 0  # Cell dies
+                else:
+                    next_grid[i][j] = 1  # Cell stays alive
+            else:  # Current cell is dead
+                if alive_neighbors == 3:
+                    next_grid[i][j] = 1  # Cell becomes alive
+                else:
+                    next_grid[i][j] = 0  # Cell stays dead
 
     return next_grid
