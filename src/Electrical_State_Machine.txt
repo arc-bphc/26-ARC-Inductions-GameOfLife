@@ -1,0 +1,528 @@
+Tinkercad circuit:
+https://www.tinkercad.com/things/7iuqWsxbsur-mighty-waasa?sharecode=TZwVHhiPZDiLFX893wT1WTXSacSH1mFGMyiap9CQGSA
+
+Master Arduino Code:
+// C++ code
+//
+#include <Wire.h>
+#include <Servo.h>
+// PIN DEFINITIONS
+const int LDR_PIN    = A0;
+const int TEMP_PIN   = A1;
+const int GAS_PIN    = A2;
+
+const int BUZZER_PIN = 8;
+const int SERVO_PIN  = 9;
+
+const int MASTER_ADDRESS = 8;
+
+//STATES
+const byte STATE_STANDBY     = 0;
+const byte STATE_ACTIVE      = 1;
+const byte STATE_GAS         = 2;
+const byte STATE_BLACKOUT    = 3;
+const byte STATE_TEMPERATURE = 4;
+const byte STATE_MULTIFAULT  = 5;
+
+byte currentState = STATE_STANDBY;
+
+// SENSOR VALUES
+int lightValue = 0;
+int gasValue   = 0;
+int tempRaw    = 0;
+
+float temperatureC = 0;
+
+// BLACKOUT
+int normalLight = 0;
+bool blackoutDetected = false;
+
+// SERVO
+Servo ventServo;
+
+// SETUP
+void setup()
+{
+  Serial.begin(9600);
+
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  ventServo.attach(SERVO_PIN);
+  ventServo.write(0);
+
+  Wire.begin(MASTER_ADDRESS);
+
+  Wire.onReceive(receiveEvent);
+  Wire.onRequest(requestEvent);
+
+  digitalWrite(BUZZER_PIN, LOW);
+
+  Serial.println("MASTER READY");
+  Serial.println("STATE 0 - STANDBY");
+}
+
+// MAIN LOOP
+void loop()
+{
+  readSensors();
+
+  updateState();
+
+  runState();
+
+  printStatus();
+
+  delay(200);
+}
+
+// READ SENSORS
+void readSensors()
+{
+  lightValue = analogRead(LDR_PIN);
+
+  gasValue = analogRead(GAS_PIN);
+
+  tempRaw = analogRead(TEMP_PIN);
+
+  float voltage = tempRaw * (5.0 / 1023.0);
+
+  temperatureC = (voltage - 0.5) * 100.0;
+}
+
+// STATE MACHINE
+
+void updateState()
+{
+  // TEMPERATURE HAS HIGHEST PRIORITY
+  if (temperatureC > 45.0)
+  {
+    currentState = STATE_TEMPERATURE;
+    return;
+  }
+
+  // Stay in temperature emergency
+  // until manual reset
+  if (currentState == STATE_TEMPERATURE)
+  {
+    return;
+  }
+
+  // Standby waits for IR activation
+  if (currentState == STATE_STANDBY)
+  {
+    return;
+  }
+
+  // BLACKOUT DETECTION
+
+  if (!blackoutDetected)
+  {
+    if (lightValue <= normalLight / 2)
+    {
+      blackoutDetected = true;
+
+      Serial.println("BLACKOUT DETECTED");
+    }
+  }
+  else
+  {
+    if (lightValue >= normalLight * 0.8)
+    {
+      blackoutDetected = false;
+
+      Serial.println("LIGHT RESTORED");
+    }
+  }
+
+  // MULTI-FAULT
+
+  if (blackoutDetected && gasValue > 180)
+  {
+    currentState = STATE_MULTIFAULT;
+    return;
+  }
+
+  // GAS ALERT
+  if (currentState == STATE_GAS)
+  {
+    if (gasValue < 130)
+    {
+      if (blackoutDetected)
+        currentState = STATE_BLACKOUT;
+      else
+        currentState = STATE_ACTIVE;
+    }
+
+    return;
+  }
+
+  if (gasValue > 180)
+  {
+    currentState = STATE_GAS;
+    return;
+  }
+
+  // BLACKOUT
+  if (blackoutDetected)
+  {
+    currentState = STATE_BLACKOUT;
+    return;
+  }
+
+  // NORMAL
+
+  currentState = STATE_ACTIVE;
+}
+
+// STATE ACTIONS
+
+void runState()
+{
+  switch (currentState)
+  {
+    case STATE_STANDBY:
+
+      digitalWrite(BUZZER_PIN, LOW);
+      ventServo.write(0);
+
+      break;
+
+
+    case STATE_ACTIVE:
+
+      digitalWrite(BUZZER_PIN, LOW);
+      ventServo.write(0);
+
+      break;
+
+
+    case STATE_GAS:
+
+      digitalWrite(BUZZER_PIN, HIGH);
+      ventServo.write(0);
+
+      break;
+
+
+    case STATE_BLACKOUT:
+
+      digitalWrite(BUZZER_PIN, LOW);
+      ventServo.write(0);
+
+      break;
+
+
+    case STATE_TEMPERATURE:
+
+      ventServo.write(180);
+      digitalWrite(BUZZER_PIN, HIGH);
+
+      break;
+
+
+    case STATE_MULTIFAULT:
+
+      digitalWrite(BUZZER_PIN, HIGH);
+      ventServo.write(0);
+
+      break;
+  }
+}
+
+// RECEIVE COMMAND FROM SLAVE
+void receiveEvent(int howMany)
+{
+  while (Wire.available())
+  {
+    int command = Wire.read();
+
+    Serial.print("COMMAND RECEIVED: ");
+    Serial.println(command);
+
+    // BUTTON 1
+    // ACTIVATE SYSTEM
+    if (currentState == STATE_STANDBY && command == 1)
+    {
+      currentState = STATE_ACTIVE;
+
+      // Store current light as baseline
+      normalLight = lightValue;
+
+      blackoutDetected = false;
+
+      Serial.println("SYSTEM ACTIVATED");
+    }
+
+    // BUTTON 2
+    // TEMPERATURE RESET
+    else if (currentState == STATE_TEMPERATURE && command == 2)
+    {
+      if (temperatureC <= 45.0)
+      {
+        currentState = STATE_ACTIVE;
+
+        ventServo.write(0);
+        digitalWrite(BUZZER_PIN, LOW);
+
+        Serial.println("TEMPERATURE RESET");
+      }
+      else
+      {
+        Serial.println("RESET DENIED - TEMPERATURE STILL HIGH");
+      }
+    }
+  }
+}
+
+// SEND DATA TO SLAVE
+void requestEvent()
+{
+  // 2 bytes light
+  Wire.write(highByte(lightValue));
+  Wire.write(lowByte(lightValue));
+
+  // 2 bytes gas
+  Wire.write(highByte(gasValue));
+  Wire.write(lowByte(gasValue));
+
+  // 2 bytes temperature raw
+  Wire.write(highByte(tempRaw));
+  Wire.write(lowByte(tempRaw));
+
+  // 1 byte state
+  Wire.write(currentState);
+}
+
+// SERIAL DEBUG
+void printStatus()
+{
+  Serial.print("L=");
+  Serial.print(lightValue);
+
+  Serial.print("  G=");
+  Serial.print(gasValue);
+
+  Serial.print("  T=");
+  Serial.print(temperatureC);
+
+  Serial.print("C  STATE=");
+
+  Serial.println(currentState);
+}
+
+Slave Arduino Code:
+
+// C++ code
+//
+#define DECODE_NEC
+#define EXCLUDE_UNIVERSAL_PROTOCOLS
+#define EXCLUDE_EXOTIC_PROTOCOLS
+
+#include <IRremote.hpp>
+#include <Adafruit_LiquidCrystal.h>
+#include <Wire.h>
+
+#define IR_RECEIVE_PIN 8
+
+const int MASTER_ADDRESS = 8;
+
+// Your actual remote buttons
+const unsigned long BUTTON_1 = 0xEF10BF00;
+const unsigned long BUTTON_2 = 0xEE11BF00;
+
+Adafruit_LiquidCrystal lcd(0);
+
+// DISPLAY MODE
+bool showLight = true;
+
+// SETUP
+void setup()
+{
+  Serial.begin(9600);
+
+  // LCD
+  lcd.begin(16, 2);
+  lcd.setBacklight(1);
+  lcd.clear();
+
+  lcd.setCursor(0, 0);
+  lcd.print("AWAITING");
+
+  lcd.setCursor(0, 1);
+  lcd.print("RITUAL");
+
+
+  // I2C
+  Wire.begin();
+
+
+  // IR
+  IrReceiver.begin(IR_RECEIVE_PIN, ENABLE_LED_FEEDBACK);
+
+  Serial.println("SLAVE READY");
+}
+
+// MAIN LOOP
+
+void loop()
+{
+  // CHECK IR
+ 
+  if (IrReceiver.decode())
+  {
+    unsigned long code =
+      IrReceiver.decodedIRData.decodedRawData;
+
+    Serial.print("IR Code: 0x");
+    Serial.println(code, HEX);
+
+
+    // BUTTON 1
+    if (code == BUTTON_1)
+    {
+      Serial.println("BUTTON 1");
+
+      // Tell Master to activate
+      Wire.beginTransmission(MASTER_ADDRESS);
+      Wire.write(1);
+      Wire.endTransmission();
+
+      // Toggle display
+      showLight = !showLight;
+    }
+
+
+    // BUTTON 2
+    else if (code == BUTTON_2)
+    {
+      Serial.println("BUTTON 2");
+
+      // Tell Master to perform manual reset
+      Wire.beginTransmission(MASTER_ADDRESS);
+      Wire.write(2);
+      Wire.endTransmission();
+    }
+
+    IrReceiver.resume();
+  }
+
+  // REQUEST MASTER DATA
+ 
+  Wire.requestFrom(MASTER_ADDRESS, 7);
+
+
+  if (Wire.available() >= 7)
+  {
+    int lightValue =
+      (Wire.read() << 8) | Wire.read();
+
+    int gasValue =
+      (Wire.read() << 8) | Wire.read();
+
+    int tempRaw =
+      (Wire.read() << 8) | Wire.read();
+
+    byte state = Wire.read();
+
+    // DISPLAY STATE
+
+    displayState(state, lightValue, gasValue, tempRaw);
+  }
+
+  delay(300);
+}
+
+// DISPLAY STATE
+void displayState(
+  byte state,
+  int lightValue,
+  int gasValue,
+  int tempRaw)
+{
+  lcd.clear();
+
+  // STATE 0
+  if (state == 0)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("AWAITING");
+
+    lcd.setCursor(0, 1);
+    lcd.print("RITUAL");
+
+    return;
+  }
+
+  // STATE 1
+  if (state == 1)
+  {
+    if (showLight)
+    {
+      lcd.setCursor(0, 0);
+      lcd.print("LIGHT:");
+      lcd.print(lightValue);
+
+      lcd.setCursor(0, 1);
+      lcd.print("NORMAL");
+    }
+    else
+    {
+      lcd.setCursor(0, 0);
+      lcd.print("GAS:");
+      lcd.print(gasValue);
+
+      lcd.setCursor(0, 1);
+      lcd.print("AIR PURITY");
+    }
+
+    return;
+  }
+
+  // STATE 2
+  if (state == 2)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("TOXIC");
+
+    lcd.setCursor(0, 1);
+    lcd.print("PURGE");
+
+    return;
+  }
+
+  // STATE 3
+  if (state == 3)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("NOCTIS");
+
+    lcd.setCursor(0, 1);
+    lcd.print("PROTOCOL");
+
+    return;
+  }
+
+  // STATE 4
+  if (state == 4)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("COOKED");
+
+    lcd.setCursor(0, 1);
+    lcd.print("RESET NEEDED");
+
+    return;
+  }
+
+  // STATE 5
+  if (state == 5)
+  {
+    lcd.setCursor(0, 0);
+    lcd.print("MULTIPLE");
+
+    lcd.setCursor(0, 1);
+    lcd.print("PROBLEMS!");
+
+    return;
+  }
+}
