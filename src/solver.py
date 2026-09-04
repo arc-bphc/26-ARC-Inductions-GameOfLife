@@ -15,9 +15,27 @@ def count_neighbors(grid, row, col):
     
     alive_count = 0
     
-    # TODO: Implement your neighbor-counting logic here!
+
+    rows = len(grid)
+    cols = len(grid[0])
+
+    for dr in [-1, 0, 1]:
+        for dc in [-1, 0, 1]:
+
+            
+            if dr == 0 and dc == 0:
+                continue
+
+            r = row + dr
+            c = col + dc
+
+            
+            if 0 <= r < rows and 0 <= c < cols:
+                alive_count += grid[r][c]
 
     return alive_count
+
+  
 
 #---------------------------- TASK 2 ----------------------------
 def compute_next_generation(grid):
