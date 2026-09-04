@@ -14,8 +14,26 @@ def count_neighbors(grid, row, col):
     """
     
     alive_count = 0
+    rows = len(grid)
+    cols = len(grid[0])
     
-    # TODO: Implement your neighbor-counting logic here!
+    # Loop through the row above, the current row, and the row below (-1, 0, 1)
+    for i in range(-1, 2):
+        # Loop through the column left, current column, and right column (-1, 0, 1)
+        for j in range(-1, 2):
+            
+            # We don't want to count the cell itself as its own neighbor
+            if i == 0 and j == 0:
+                continue
+            
+            neighbor_row = row + i
+            neighbor_col = col + j
+            
+            # Check if the neighbor is actually inside the grid boundaries
+            if 0 <= neighbor_row < rows and 0 <= neighbor_col < cols:
+                # If the cell is 1 (alive), add it to our count
+                if grid[neighbor_row][neighbor_col] == 1:
+                    alive_count += 1
 
     return alive_count
 
@@ -42,8 +60,29 @@ def compute_next_generation(grid):
     # Create a new blank grid of the same size, filled with 0s (dead cells)
     next_grid = [[0 for _ in range(cols)] for _ in range(rows)]
     
-    # TODO: Iterate through every cell in the `grid`.
-    # TODO: Use your `count_neighbors` function to find out how many neighbors it has.
-    # TODO: Apply the 4 Rules of Life to determine if it should be 1 (alive) or 0 (dead) in `next_grid`.
+    # Iterate through every single cell in the grid
+    for r in range(rows):
+        for c in range(cols):
+            
+            # Find out how many neighbors this specific cell has
+            neighbors = count_neighbors(grid, r, c)
+            
+            # If the current cell is ALIVE
+            if grid[r][c] == 1:
+                # Rule 1 & Rule 3: Dies from underpopulation or overpopulation
+                if neighbors < 2 or neighbors > 3:
+                    next_grid[r][c] = 0
+                
+                # Rule 2: Survives on to the next generation
+                elif neighbors == 2 or neighbors == 3:
+                    next_grid[r][c] = 1
+            
+            # If the current cell is DEAD
+            else:
+                # Rule 4: Reproduction (comes to life if exactly 3 neighbors)
+                if neighbors == 3:
+                    next_grid[r][c] = 1
+                
+                # Otherwise, it just stays dead (which is already 0 in next_grid)
 
     return next_grid
