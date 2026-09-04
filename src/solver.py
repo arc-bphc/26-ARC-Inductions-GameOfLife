@@ -23,10 +23,10 @@ def count_neighbors(grid, row, col):
     
     for coords in neighborsCoords:
         if(coords[0] < 0 or coords[1] < 0 or coords[0] == colLength or coords[1] == rowLength ):
-            pass
+            continue
 
-    if( grid[coords[0]][coords[1]]   ):
-        alive_count = alive_count + 1
+        if( grid[coords[0]][coords[1]]   ):
+            alive_count = alive_count + 1
     
     
     
